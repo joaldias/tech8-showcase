@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech 8 Innovation Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday school pride: a class expo, bright but tidy
+   IDEA the expo floor — every project a booth card tagged with its Global Goal colour
+   PICTURE a goals wheel of all 17 goals; the ones this class tackled are full colour and sized by project count
+   COLOUR white ground, near-black ink, the 17 official goal colours as the only hues
+   TYPE Archivo 800 display + Inter text
+   LAYOUT laptop: title across the top, wheel + goal list band, then filters and a 3-column booth grid; phone: title, wheel, list, cards stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#15171a,#eef0f2);--mute:light-dark(#5b6168,#a6adb4);--line:light-dark(#e3e5e8,#2b2f34);--card:light-dark(#ffffff,#1a1d20);--soft:light-dark(#f4f5f6,#1f2326)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.stripe{display:flex;height:10px}
+.stripe i{flex:1}
+header h1{font-size:clamp(36px,6vw,56px);font-weight:800;text-wrap:balance}
+header p{margin:12px 0 0;max-width:62ch;color:var(--mute);font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(24px,3vw,40px)}
+.fig{position:relative;aspect-ratio:1;max-width:460px;width:100%;justify-self:center}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-family:Archivo,sans-serif}
+.goals h2{font-size:22px;margin-bottom:12px}
+.goal{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(60px,34%) 28px;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px 6px 6px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.goal:hover{background:var(--soft)}
+.goal:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.goal[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.num{width:44px;height:36px;border-radius:6px;display:grid;place-items:center;color:#fff;font:800 18px Archivo,sans-serif}
+.gname{font-weight:600;line-height:1.25}
+.bar{height:10px;border-radius:5px;background:var(--soft)}
+.bar i{display:block;height:100%;border-radius:5px}
+.cnt{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:24px}
+.tools h2{font-size:clamp(28px,4vw,40px);margin-right:auto}
+.chip{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{width:100%;color:var(--mute);margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:24px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shot{aspect-ratio:16/10;background:var(--soft);border-bottom:1px solid var(--line);overflow:hidden;display:block}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.tile{width:100%;height:100%;display:grid;place-items:center;padding:20px;color:#fff;text-align:center;font:800 clamp(28px,3vw,38px)/1.05 Archivo,sans-serif;letter-spacing:-.02em}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.tag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.tag .g{color:#fff;padding:3px 10px;border-radius:12px}
+.tag .t{color:var(--mute)}
+.card h3{font-size:26px;font-weight:800}
+.pitch{margin:0}
+.by{margin:-6px 0 0;font-weight:600;color:var(--mute)}
+.changed{margin:0;padding:10px 12px;border-radius:8px;background:var(--soft);font-size:15px}
+.changed b{display:block;font-size:13px;color:var(--mute)}
+.used{margin:0;font-size:14px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink)}
+.links a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0}
+.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0 0 6px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{max-width:360px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:up .35s ease both}@keyframes up{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div class="stripe" id="stripe" aria-hidden="true"></div>
+<header class="band">
+ <div class="wrap">
+  <h1>Tech 8 Innovation Labs</h1>
+  <p>Grade 8 students at Sandy Lake Academy picked a real problem, linked it to one of the UN Sustainable Development Goals, and built a fix: websites, apps and things you can hold. They tested each idea and improved it.</p>
+  <div class="hero">
+   <div class="fig" id="fig" role="img" aria-label="Wheel of the 17 Global Goals with the goals this class worked on in colour"></div>
+   <div class="goals">
+    <h2>Goals the class took on</h2>
+    <div id="goals"></div>
+   </div>
+  </div>
+ </div>
+</header>
+<main class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="tools" id="tools">
+   <h2 id="projects">The projects</h2>
+  </div>
+  <div class="grid" id="grid"></div>
+ </div>
+</main>
+<footer class="band">
+ <div class="wrap">
+  <p>Tech 8 · Sandy Lake Academy · 2026–27. Projects and descriptions are in the students' own words.</p>
+  <p>Some links open the student's builder preview or a school Google Doc, so you may need to sign in to see them.</p>
+ </div>
+</footer>
+<script>
+{
+const GOALS={1:["No Poverty","#E5243B"],2:["Zero Hunger","#DDA63A"],3:["Good Health and Well-being","#4C9F38"],4:["Quality Education","#C5192D"],5:["Gender Equality","#FF3A21"],6:["Clean Water and Sanitation","#26BDE2"],7:["Affordable and Clean Energy","#FCC30B"],8:["Decent Work and Economic Growth","#A21942"],9:["Industry, Innovation and Infrastructure","#FD6925"],10:["Reduced Inequalities","#DD1367"],11:["Sustainable Cities and Communities","#FD9D24"],12:["Responsible Consumption and Production","#BF8B2E"],13:["Climate Action","#3F7E44"],14:["Life Below Water","#0A97D9"],15:["Life on Land","#56C02B"],16:["Peace, Justice and Strong Institutions","#00689D"],17:["Partnerships for the Goals","#19486A"]};
+const SIGNIN="Builder preview: you may need to sign in";
+const P=[
+{t:"Shelf Spot",n:"Yehor",g:9,k:"Website",img:"img/shelf-spot.jpg",pitch:"When someone doesn't know where something is, the website I'm working on can find it by finding the logs of where it was put.",changed:"I added move-request tracking, so requesters see progress and get a clear confirmation when the crew updates a request. I also added a search bar to the inventory page so you can find items by name or tag number instead of scrolling.",tools:"Base44 / app builder",links:[["Open the website","https://shelf-spot-sync.base44.app"]]},
+{t:"CloudyDay",n:"Nika",g:3,k:"App",pitch:"Some kids who are depressed might be that way because they don't know if it is safe to talk about their feelings. My app CloudyDay is a safe-space app where kids can talk about their feelings without being judged.",changed:"After testing, I went to the dashboard to change the logo.",tools:"Base44 / app builder, AI tools",links:[["Open the app","https://app.base44.com/apps/6ad0febd4c9ebfb4cc035d7b/editor/preview",SIGNIN]]},
+{t:"Sunwise",n:"Camaren",g:3,k:"App",img:"img/sunwise.jpg",pitch:"People are getting sunburned. My app helps remind you when it is safe to go outside and when to apply sunscreen.",changed:"I made it so the burn check was able to take a photo straight from the app.",tools:"Base44 / app builder",links:[["Open the app","https://great-code-pulse-live.base44.app"]]},
+{t:"FeedReach",n:"Pipe",g:2,k:"Website",img:"img/feedreach.jpg",pitch:"Have you ever felt bad for the hungry people in your area? Well now you can help them!",changed:"The colour.",tools:"Base44 / app builder",links:[["Open the website","https://feed-reach-flow.base44.app"]]},
+{t:"Nova Scotia Helping Hands",n:"Bukunmi",g:2,k:"App",img:"img/helping-hands.jpg",pitch:"Sometimes people have no idea what homeless centres need, so they bring random supplies. My app lets homeless centres post the supplies they need, so people know what to give them.",tools:"Base44 / app builder",links:[["Open the app","https://ns-kind-hand.base44.app/"]]},
+{t:"TalkEasy",g:4,k:"Website",pitch:"My website can help people understand English and learn.",tools:"Base44 / app builder",links:[["Open the website","https://courageous-campus-bridge-connect.base44.app"],["Project doc","https://docs.google.com/document/d/1pClAEI1hoI3hFcgDNg6rycwuUHYpL-9T3Yj2hy15I8Y/edit"]]},
+{t:"Study Flow",n:"Chinenye",g:4,k:"App",pitch:"Students sometimes get overwhelmed when studying and feel like if they take a break they will not study enough. My app helps students time their study so they don't over- or under-study, and helps them plan their year, month or week so studying is more productive.",changed:"I changed the link to the app because I felt it would be hard for the user to find.",tools:"Base44 / app builder",links:[["Open the app","https://my-studyflowing.base44.app/login"]]},
+{t:"CareLink",n:"Larissa",g:3,k:"Website",pitch:"People cannot afford medical treatment, so people find people who can help pay.",tools:"Base44 / app builder",links:[["Open the website","https://care-link-cure.base44.app/requests"]]},
+{t:"SpotlesslyCL",g:7,k:"App",pitch:"My problem is about stains, and my solution is finding a way to remove stains.",tools:"Base44 / app builder",links:[["Open the app","https://app.base44.com/apps/6af5f9b42d5844995ff646d1/editor/preview",SIGNIN]]},
+{t:"Busy Hands",n:"Manuela",g:3,k:"Physical product",pitch:"People with anxiety or ADHD have trouble focusing or calming down. My fidget helps them feel calm, with all the types of fidgets in one place.",tools:"Tinkercad, 3D printer, cardboard / hand tools",links:[["Project doc","https://docs.google.com/document/d/12ushNvYGpH4uRFoY2jWryw_haZbGK95_ttaYUOgAdKg/edit"],["3D model in Tinkercad","https://www.tinkercad.com/things/d3h4RSnyXxR-fidget"]]},
+{t:"Hallway Helper",n:"Yazhini",g:11,k:"App",pitch:"Problem: crowded hallways. Solution: a simulation that helps the school see when and where the blockage happens.",changed:"The location.",tools:"AI tools, CodePen",links:[["Open the simulation","https://codepen.io/editor/Yazhini-Ganesh/pen/01a21246-b65c-7708-8b41-0bbae64a502d?orientation=left&panel=false&show=preview"]]},
+{t:"Parking Smart",n:"Ruben",g:9,k:"App + physical product",pitch:"We have all gone in circles trying to find parking in crowded areas and not found a spot for 30 minutes. My app helps find parking.",tools:"Tinkercad, 3D printer, Base44 / app builder, cardboard / hand tools",links:[["Open the app","https://app.base44.com/apps/6afc8e6408198f15116e47d4/editor/preview",SIGNIN]]},
+{t:"Beach Wheelchairs",n:"Bhadra",g:10,k:"Physical product",img:"img/beach-wheelchairs.jpg",pitch:"Problem: most wheelchairs can't go on sandy beaches. Solution: my beach wheelchair lets people who use wheelchairs go on beaches.",tools:"Cardboard / hand tools",links:[["Project doc with photos","https://docs.google.com/document/d/1Ja9uT9FpHFVeWF2SpdpKl_A0bRdL0Mzo3JiJhGPDWeQ/edit"]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const count={};P.forEach(p=>count[p.g]=(count[p.g]||0)+1);
+const used=Object.keys(count).map(Number).sort((a,b)=>count[b]-count[a]||a-b);
+const max=Math.max(...Object.values(count));
+const kinds=["All",...new Set(P.map(p=>p.k.startsWith("App +")?"App":p.k))];
+let fGoal=0,fKind="All";
+
+document.getElementById("stripe").innerHTML=Object.values(GOALS).map(g=>`<i style="background:${g[1]}"></i>`).join("");
+
+const fig=document.getElementById("fig");
+const drawWheel=()=>{
+ const S=400,c=S/2,r0=78,rMax=188,rBase=132,n=17,gap=.012;
+ const arc=(a0,a1,ri,ro)=>{const p=(r,a)=>[(c+r*Math.sin(a)).toFixed(1),(c-r*Math.cos(a)).toFixed(1)];const[x0,y0]=p(ro,a0),[x1,y1]=p(ro,a1),[x2,y2]=p(ri,a1),[x3,y3]=p(ri,a0);return`M${x0} ${y0}A${ro} ${ro} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${ri} ${ri} 0 0 0 ${x3} ${y3}Z`};
+ let s="";
+ for(let i=1;i<=n;i++){
+  const a0=(i-1)/n*2*Math.PI+gap,a1=i/n*2*Math.PI-gap,k=count[i]||0;
+  const ro=k?rBase+(rMax-rBase)*k/max:rBase-14;
+  const on=!fGoal||fGoal===i;
+  s+=`<path d="${arc(a0,a1,r0,ro)}" fill="${GOALS[i][1]}" opacity="${k?(on?1:.35):.16}" data-g="${k?i:""}" style="cursor:${k?"pointer":"default"}"><title>Goal ${i}: ${esc(GOALS[i][0])}${k?` (${k} project${k>1?"s":""})`:""}</title></path>`;
+  if(k){const am=(a0+a1)/2,rt=(r0+ro)/2;s+=`<text x="${(c+rt*Math.sin(am)).toFixed(1)}" y="${(c-rt*Math.cos(am)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="17" font-weight="800" pointer-events="none">${i}</text>`}
+ }
+ const shown=fGoal?count[fGoal]:P.length;
+ s+=`<text x="${c}" y="${c-8}" text-anchor="middle" font-size="52" font-weight="800" fill="currentColor">${shown}</text><text x="${c}" y="${c+26}" text-anchor="middle" font-size="16" fill="currentColor" font-family="Inter,sans-serif">${fGoal?"in Goal "+fGoal:"projects"}</text>`;
+ fig.innerHTML=`<svg viewBox="0 0 ${S} ${S}">${s}</svg>`;
+};
+
+const goalsEl=document.getElementById("goals");
+const drawGoals=()=>{goalsEl.innerHTML=used.map(i=>`<button class="goal" data-g="${i}" aria-pressed="${fGoal===i}"><span class="num" style="background:${GOALS[i][1]}">${i}</span><span class="gname">${esc(GOALS[i][0])}</span><span class="bar"><i style="width:${count[i]/max*100}%;background:${GOALS[i][1]}"></i></span><span class="cnt">${count[i]}</span></button>`).join("")};
+
+const tools=document.getElementById("tools");
+tools.insertAdjacentHTML("beforeend",kinds.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===fKind}">${esc(k==="All"?"All types":k+"s")}</button>`).join("")+`<p class="status" id="status" aria-live="polite"></p>`);
+
+const grid=document.getElementById("grid");
+const card=p=>{const [gn,gc]=GOALS[p.g];
+ const pic=p.img?`<img src="${esc(p.img)}" alt="Screenshot of ${esc(p.t)}" loading="lazy">`:`<div class="tile" style="background:${gc}">${esc(p.t)}</div>`;
+ const first=p.links[0][1];
+ return`<article class="card">
+ <a class="shot" href="${esc(first)}" tabindex="-1" aria-hidden="true">${pic}</a>
+ <div class="body">
+  <div class="tag"><span class="g" style="background:${gc}">Goal ${p.g} · ${esc(gn)}</span><span class="t">${esc(p.k)}</span></div>
+  <h3>${esc(p.t)}</h3>${p.n?`<p class="by">by ${esc(p.n)}</p>`:""}
+  <p class="pitch">${esc(p.pitch)}</p>
+  ${p.changed?`<p class="changed"><b>What I changed after testing</b>${esc(p.changed)}</p>`:""}
+  <p class="used">Built with ${esc(p.tools)}</p>
+  <div class="links">${p.links.map((l,i)=>`<a class="${i?"":"main"}" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join("")}</div>
+  ${p.links.some(l=>l[2])?`<p class="note">${SIGNIN}.</p>`:""}
+ </div></article>`};
+
+const render=()=>{
+ const list=P.filter(p=>(!fGoal||p.g===fGoal)&&(fKind==="All"||p.k===fKind||(fKind==="App"&&p.k.startsWith("App"))));
+ grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty">No projects match these filters.</div>`;
+ document.getElementById("status").textContent=`Showing ${list.length} of ${P.length} projects`+(fGoal?` for Goal ${fGoal}, ${GOALS[fGoal][0]}`:"")+(fKind!=="All"?` · ${fKind}`:"")+(fGoal||fKind!=="All"?". Click again to clear.":".");
+ drawWheel();drawGoals();
+ tools.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===fKind));
+};
+const pickGoal=g=>{fGoal=fGoal===g?0:g;render()};
+goalsEl.addEventListener("click",e=>{const b=e.target.closest(".goal");if(b)pickGoal(+b.dataset.g)});
+fig.addEventListener("click",e=>{const g=+(e.target.dataset&&e.target.dataset.g);if(g)pickGoal(g)});
+tools.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){fKind=b.dataset.k===fKind&&fKind!=="All"?"All":b.dataset.k;render()}});
+render();
+}
+</script>
+</body>
