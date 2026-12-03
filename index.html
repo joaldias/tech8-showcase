@@ -66,6 +66,27 @@ header p{margin:12px 0 0;max-width:62ch;color:var(--mute);font-size:17px}
 .links a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:0}
 .empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.find{flex:1 1 220px;max-width:320px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:16px Inter,sans-serif}
+.find:focus-visible,.dlg button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.rand{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shot{border:0;padding:0;width:100%;cursor:zoom-in;font:inherit}
+.card h3 button{all:unset;cursor:pointer}
+.card h3 button:hover{text-decoration:underline;text-underline-offset:4px}
+.card h3 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.card{transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgb(0 0 0/.08)}
+.dlg{width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:16px;background:var(--card);color:var(--ink);overflow:auto}
+.dlg::backdrop{background:rgb(10 12 14/.7)}
+.dhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.dhead .pos{margin-right:auto;font-weight:600;color:var(--mute);padding-left:6px}
+.dlg .ib{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.dgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.dpic{background:var(--soft);min-height:260px}
+.dpic img{width:100%;height:100%;max-height:70dvh;object-fit:contain;display:block}
+.dpic .tile{min-height:320px;height:100%;font-size:clamp(34px,5vw,52px)}
+.dlg .body{padding:24px}
+.dlg h3{font-size:clamp(30px,4vw,40px)}
+@media(max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}.dpic img{max-height:45dvh}}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer p{margin:0 0 6px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.fig{max-width:360px}}
@@ -91,6 +112,8 @@ footer p{margin:0 0 6px}
  <div class="wrap">
   <div class="tools" id="tools">
    <h2 id="projects">The projects</h2>
+   <input class="find" id="find" type="search" placeholder="Search projects, tools, names" aria-label="Search projects">
+   <button class="chip rand" id="rand">Surprise me</button>
   </div>
   <div class="grid" id="grid"></div>
  </div>
@@ -101,6 +124,10 @@ footer p{margin:0 0 6px}
   <p>Some links open the student's builder preview or a school Google Doc, so you may need to sign in to see them.</p>
  </div>
 </footer>
+<dialog class="dlg" id="dlg" aria-label="Project details">
+ <div class="dhead"><span class="pos" id="pos"></span><button class="ib" id="prev" aria-label="Previous project">←</button><button class="ib" id="next" aria-label="Next project">→</button><button class="ib" id="copy">Copy link</button><button class="ib" id="close" aria-label="Close">✕</button></div>
+ <div id="dbody"></div>
+</dialog>
 <script>
 {
 const GOALS={1:["No Poverty","#E5243B"],2:["Zero Hunger","#DDA63A"],3:["Good Health and Well-being","#4C9F38"],4:["Quality Education","#C5192D"],5:["Gender Equality","#FF3A21"],6:["Clean Water and Sanitation","#26BDE2"],7:["Affordable and Clean Energy","#FCC30B"],8:["Decent Work and Economic Growth","#A21942"],9:["Industry, Innovation and Infrastructure","#FD6925"],10:["Reduced Inequalities","#DD1367"],11:["Sustainable Cities and Communities","#FD9D24"],12:["Responsible Consumption and Production","#BF8B2E"],13:["Climate Action","#3F7E44"],14:["Life Below Water","#0A97D9"],15:["Life on Land","#56C02B"],16:["Peace, Justice and Strong Institutions","#00689D"],17:["Partnerships for the Goals","#19486A"]};
@@ -125,7 +152,8 @@ const count={};P.forEach(p=>count[p.g]=(count[p.g]||0)+1);
 const used=Object.keys(count).map(Number).sort((a,b)=>count[b]-count[a]||a-b);
 const max=Math.max(...Object.values(count));
 const kinds=["All",...new Set(P.map(p=>p.k.startsWith("App +")?"App":p.k))];
-let fGoal=0,fKind="All";
+let fGoal=0,fKind="All",q="",hover=0,list=P,cur=-1;
+P.forEach(p=>p.id=p.t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""));
 
 document.getElementById("stripe").innerHTML=Object.values(GOALS).map(g=>`<i style="background:${g[1]}"></i>`).join("");
 
@@ -141,8 +169,8 @@ const drawWheel=()=>{
   s+=`<path d="${arc(a0,a1,r0,ro)}" fill="${GOALS[i][1]}" opacity="${k?(on?1:.35):.16}" data-g="${k?i:""}" style="cursor:${k?"pointer":"default"}"><title>Goal ${i}: ${esc(GOALS[i][0])}${k?` (${k} project${k>1?"s":""})`:""}</title></path>`;
   if(k){const am=(a0+a1)/2,rt=(r0+ro)/2;s+=`<text x="${(c+rt*Math.sin(am)).toFixed(1)}" y="${(c-rt*Math.cos(am)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="17" font-weight="800" pointer-events="none">${i}</text>`}
  }
- const shown=fGoal?count[fGoal]:P.length;
- s+=`<text x="${c}" y="${c-8}" text-anchor="middle" font-size="52" font-weight="800" fill="currentColor">${shown}</text><text x="${c}" y="${c+26}" text-anchor="middle" font-size="16" fill="currentColor" font-family="Inter,sans-serif">${fGoal?"in Goal "+fGoal:"projects"}</text>`;
+ const hg=hover||fGoal,shown=hg?count[hg]:P.length;
+ s+=`<text x="${c}" y="${c-8}" text-anchor="middle" font-size="52" font-weight="800" fill="${hg?GOALS[hg][1]:"currentColor"}">${shown}</text><text x="${c}" y="${c+26}" text-anchor="middle" font-size="16" fill="currentColor" font-family="Inter,sans-serif">${hg?"in Goal "+hg:"projects"}</text>`;
  fig.innerHTML=`<svg viewBox="0 0 ${S} ${S}">${s}</svg>`;
 };
 
@@ -153,14 +181,14 @@ const tools=document.getElementById("tools");
 tools.insertAdjacentHTML("beforeend",kinds.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${k===fKind}">${esc(k==="All"?"All types":k+"s")}</button>`).join("")+`<p class="status" id="status" aria-live="polite"></p>`);
 
 const grid=document.getElementById("grid");
+const pic=(p,lazy)=>p.img?`<img src="${esc(p.img)}" alt="Screenshot of ${esc(p.t)}"${lazy?' loading="lazy"':""}>`:`<div class="tile" style="background:${GOALS[p.g][1]}">${esc(p.t)}</div>`;
+const details=p=>{const [gn,gc]=GOALS[p.g];return`<div class="tag"><span class="g" style="background:${gc}">Goal ${p.g} · ${esc(gn)}</span><span class="t">${esc(p.k)}</span></div>`};
 const card=p=>{const [gn,gc]=GOALS[p.g];
- const pic=p.img?`<img src="${esc(p.img)}" alt="Screenshot of ${esc(p.t)}" loading="lazy">`:`<div class="tile" style="background:${gc}">${esc(p.t)}</div>`;
- const first=p.links[0][1];
  return`<article class="card">
- <a class="shot" href="${esc(first)}" tabindex="-1" aria-hidden="true">${pic}</a>
+ <button class="shot" data-open="${p.id}" tabindex="-1" aria-hidden="true">${pic(p,1)}</button>
  <div class="body">
   <div class="tag"><span class="g" style="background:${gc}">Goal ${p.g} · ${esc(gn)}</span><span class="t">${esc(p.k)}</span></div>
-  <h3>${esc(p.t)}</h3>${p.n?`<p class="by">by ${esc(p.n)}</p>`:""}
+  <h3><button data-open="${p.id}">${esc(p.t)}</button></h3>${p.n?`<p class="by">by ${esc(p.n)}</p>`:""}
   <p class="pitch">${esc(p.pitch)}</p>
   ${p.changed?`<p class="changed"><b>What I changed after testing</b>${esc(p.changed)}</p>`:""}
   <p class="used">Built with ${esc(p.tools)}</p>
@@ -169,9 +197,10 @@ const card=p=>{const [gn,gc]=GOALS[p.g];
  </div></article>`};
 
 const render=()=>{
- const list=P.filter(p=>(!fGoal||p.g===fGoal)&&(fKind==="All"||p.k===fKind||(fKind==="App"&&p.k.startsWith("App"))));
+ const t=q.trim().toLowerCase();
+ list=P.filter(p=>(!fGoal||p.g===fGoal)&&(fKind==="All"||p.k===fKind||(fKind==="App"&&p.k.startsWith("App")))&&(!t||[p.t,p.n,p.pitch,p.changed,p.tools,p.k,GOALS[p.g][0]].join(" ").toLowerCase().includes(t)));
  grid.innerHTML=list.length?list.map(card).join(""):`<div class="empty">No projects match these filters.</div>`;
- document.getElementById("status").textContent=`Showing ${list.length} of ${P.length} projects`+(fGoal?` for Goal ${fGoal}, ${GOALS[fGoal][0]}`:"")+(fKind!=="All"?` · ${fKind}`:"")+(fGoal||fKind!=="All"?". Click again to clear.":".");
+ document.getElementById("status").textContent=`Showing ${list.length} of ${P.length} projects`+(fGoal?` for Goal ${fGoal}, ${GOALS[fGoal][0]}`:"")+(fKind!=="All"?` · ${fKind}`:"")+(t?` matching “${q.trim()}”`:"")+(fGoal||fKind!=="All"?". Click again to clear.":".");
  drawWheel();drawGoals();
  tools.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===fKind));
 };
@@ -179,7 +208,30 @@ const pickGoal=g=>{fGoal=fGoal===g?0:g;render()};
 goalsEl.addEventListener("click",e=>{const b=e.target.closest(".goal");if(b)pickGoal(+b.dataset.g)});
 fig.addEventListener("click",e=>{const g=+(e.target.dataset&&e.target.dataset.g);if(g)pickGoal(g)});
 tools.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){fKind=b.dataset.k===fKind&&fKind!=="All"?"All":b.dataset.k;render()}});
-render();
+const dlg=document.getElementById("dlg"),dbody=document.getElementById("dbody");
+const show=i=>{const L=list.length?list:P;cur=(i+L.length)%L.length;const p=L[cur];
+ dbody.innerHTML=`<div class="dgrid"><div class="dpic">${pic(p)}</div><div class="body">${card(p).replace(/^[\s\S]*?<div class="body">/,"").replace(/<\/div><\/article>$/,"")}</div></div>`;
+ dbody.querySelector("h3").textContent=p.t;
+ document.getElementById("pos").textContent=`${cur+1} of ${L.length}`;
+ history.replaceState(null,"","#"+p.id);
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
+const openId=id=>{let i=list.findIndex(p=>p.id===id);if(i<0){fGoal=0;fKind="All";q="";document.getElementById("find").value="";render();i=list.findIndex(p=>p.id===id)}if(i>=0)show(i)};
+grid.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openId(b.dataset.open)});
+document.getElementById("prev").onclick=()=>show(cur-1);
+document.getElementById("next").onclick=()=>show(cur+1);
+document.getElementById("close").onclick=()=>dlg.close();
+dlg.addEventListener("close",()=>history.replaceState(null,"",location.pathname+location.search));
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(cur+1);if(e.key==="ArrowLeft")show(cur-1)});
+const copyBtn=document.getElementById("copy");
+copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);copyBtn.textContent="Copied"}catch{copyBtn.textContent="Copy failed"}setTimeout(()=>copyBtn.textContent="Copy link",1500)};
+document.getElementById("rand").onclick=()=>{const L=list.length?list:P;let i;do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&i===cur);show(i)};
+document.getElementById("find").addEventListener("input",e=>{q=e.target.value;render()});
+fig.addEventListener("mouseover",e=>{const g=+(e.target.dataset&&e.target.dataset.g)||0;if(g!==hover){hover=g;drawWheel()}});
+fig.addEventListener("mouseleave",()=>{hover=0;drawWheel()});
+const fromHash=()=>{const id=location.hash.slice(1);if(id&&P.some(p=>p.id===id))openId(id)};
+window.addEventListener("hashchange",fromHash);
+render();fromHash();
 }
 </script>
 </body>
